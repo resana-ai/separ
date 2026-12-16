@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://separ.resana.ai/contracts/events/separ.review.completed.json",
+  "title": "separ.review.completed",
+  "description": "A document was checked against Separ's rules. Counts only, never the contract's words.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "separ.review.completed"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "review_id": {
+          "type": "string"
+        },
+        "case_id": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "conflict": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "high_risk": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ambiguous": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "info": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "conflict",
+            "high_risk",
+            "ambiguous",
+            "info",
+            "missing"
+          ]
+        },
+        "rule_pack_version": {
+          "type": "string"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "review_id",
+        "case_id",
+        "user_id",
+        "counts",
+        "rule_pack_version",
+        "duration_ms",
+        "completed_at"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_7f0d3c1e5b2a4d8e9c6f1a2b3c4d5e6f",
+      "source": "separ/separ-api",
+      "type": "separ.review.completed",
+      "subject": "review/7b1c2f3a-0d4e-4c5b-9a68-2e1f0c3d4b5a",
+      "time": "2026-12-23T08:30:00Z",
+      "datacontenttype": "application/json",
+      "data": {
+        "review_id": "7b1c2f3a-0d4e-4c5b-9a68-2e1f0c3d4b5a",
+        "case_id": "1f0e6a52-9c1d-4a7e-8b57-0a4a5f3c2d11",
+        "user_id": "usr_06H887GB9SV23BNM927BEMXAXG",
+        "counts": {
+          "conflict": 1,
+          "high_risk": 1,
+          "ambiguous": 0,
+          "info": 0,
+          "missing": 3
+        },
+        "rule_pack_version": "rp-2026-12",
+        "duration_ms": 2140,
+        "completed_at": "2026-12-23T08:30:02+00:00"
+      }
+    }
+  ]
+}
