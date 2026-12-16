@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jooya.resana.ai/contracts/events/jooya.application.submitted.json",
+  "title": "jooya.application.submitted",
+  "description": "An application the person approved went out: through Core, or by the person's own hand (mode assisted).",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "jooya.application.submitted"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "application_id": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        },
+        "job_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "enum": [
+                "core",
+                "url",
+                "text"
+              ]
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source",
+            "id"
+          ]
+        },
+        "employer_key": {
+          "type": "string",
+          "description": "Tells employers apart without naming them."
+        },
+        "channel": {
+          "enum": [
+            "resana_apply",
+            "assisted"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "approved",
+            "assisted"
+          ]
+        },
+        "approval_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "core_application_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "submitted_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "application_id",
+        "user_id",
+        "job_ref",
+        "employer_key",
+        "channel",
+        "mode",
+        "approval_id",
+        "core_application_id",
+        "submitted_at"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_06H88QNK6XR3F5FWDC6K0HM0Q0",
+      "source": "jooya/jooya-api",
+      "type": "jooya.application.submitted",
+      "subject": "application/1f0e6a52-9c1d-4a7e-8b57-0a4a5f3c2d11",
+      "time": "2026-12-23T08:30:00Z",
+      "datacontenttype": "application/json",
+      "data": {
+        "application_id": "1f0e6a52-9c1d-4a7e-8b57-0a4a5f3c2d11",
+        "user_id": "usr_06H887GB9SV23BNM927BEMXAXG",
+        "job_ref": {
+          "source": "core",
+          "id": "mjob_06H5K1TQ95SDB7SHCWV7V54D7C"
+        },
+        "employer_key": "emp_0a1b2c3d4e5f60718293a4b5",
+        "channel": "resana_apply",
+        "mode": "approved",
+        "approval_id": "7d5a0c8e-2f41-4c5e-9a1b-3e6f7a8b9c0d",
+        "core_application_id": "mapp_06H5K1TQ95SDB7SHCWV7V54D7C",
+        "submitted_at": "2026-12-23T08:30:00+00:00"
+      }
+    }
+  ]
+}
