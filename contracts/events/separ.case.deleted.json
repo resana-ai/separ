@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://separ.resana.ai/contracts/events/separ.case.deleted.json",
+  "title": "separ.case.deleted",
+  "description": "A case and everything in it was deleted.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "separ.case.deleted"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "description": "user_request, dsr or account_deleted."
+        },
+        "deleted_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "case_id",
+        "user_id",
+        "reason",
+        "deleted_at"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_7f0d3c1e5b2a4d8e9c6f1a2b3c4d5e6f",
+      "source": "separ/separ-api",
+      "type": "separ.case.deleted",
+      "subject": "case/1f0e6a52-9c1d-4a7e-8b57-0a4a5f3c2d11",
+      "time": "2026-12-23T08:30:00Z",
+      "datacontenttype": "application/json",
+      "data": {
+        "case_id": "1f0e6a52-9c1d-4a7e-8b57-0a4a5f3c2d11",
+        "user_id": "usr_06H887GB9SV23BNM927BEMXAXG",
+        "reason": "user_request",
+        "deleted_at": "2026-12-23T09:00:00+00:00"
+      }
+    }
+  ]
+}

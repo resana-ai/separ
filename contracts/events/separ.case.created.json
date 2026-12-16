@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://separ.resana.ai/contracts/events/separ.case.created.json",
+  "title": "separ.case.created",
+  "description": "Someone opened a case about an offer, a contract, a problem or a settlement.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "separ.case.created"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "offer",
+            "contract",
+            "issue",
+            "settlement"
+          ]
+        },
+        "employment_type": {
+          "enum": [
+            "unknown",
+            "employee",
+            "contractor",
+            "government"
+          ]
+        },
+        "coverage": {
+          "enum": [
+            "labor_law",
+            "not_covered",
+            "unknown"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "description": "direct, or the product whose news started the case."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "case_id",
+        "user_id",
+        "kind",
+        "employment_type",
+        "coverage",
+        "source",
+        "created_at"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_7f0d3c1e5b2a4d8e9c6f1a2b3c4d5e6f",
+      "source": "separ/separ-api",
+      "type": "separ.case.created",
+      "subject": "case/1f0e6a52-9c1d-4a7e-8b57-0a4a5f3c2d11",
+      "time": "2026-12-23T08:30:00Z",
+      "datacontenttype": "application/json",
+      "data": {
+        "case_id": "1f0e6a52-9c1d-4a7e-8b57-0a4a5f3c2d11",
+        "user_id": "usr_06H887GB9SV23BNM927BEMXAXG",
+        "kind": "offer",
+        "employment_type": "employee",
+        "coverage": "labor_law",
+        "source": "direct",
+        "created_at": "2026-12-23T08:30:00+00:00"
+      }
+    }
+  ]
+}
