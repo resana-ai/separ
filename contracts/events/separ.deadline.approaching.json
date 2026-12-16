@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://separ.resana.ai/contracts/events/separ.deadline.approaching.json",
+  "title": "separ.deadline.approaching",
+  "description": "The day has come to remind a person of a date they saved: an offer to answer, a contract that ends. Ids and dates only, never an amount, a note or an employer.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "separ.deadline.approaching"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reminder_id": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        },
+        "case_id": {
+          "type": "string",
+          "description": "Absent when the date belongs to no case."
+        },
+        "topic": {
+          "enum": [
+            "answer_offer",
+            "sign_contract",
+            "probation_end",
+            "renewal",
+            "notice",
+            "contract_end",
+            "complaint",
+            "other"
+          ]
+        },
+        "due_on": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "reminder_id",
+        "user_id",
+        "topic",
+        "due_on"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_7f0d3c1e5b2a4d8e9c6f1a2b3c4d5e6f",
+      "source": "separ/separ-api",
+      "type": "separ.deadline.approaching",
+      "subject": "reminder/7b1c2f3a-0d4e-4c5b-9a68-2e1f0c3d4b5a",
+      "time": "2026-12-23T08:30:00Z",
+      "datacontenttype": "application/json",
+      "data": {
+        "reminder_id": "7b1c2f3a-0d4e-4c5b-9a68-2e1f0c3d4b5a",
+        "user_id": "usr_06H887GB9SV23BNM927BEMXAXG",
+        "case_id": "1f0e6a52-9c1d-4a7e-8b57-0a4a5f3c2d11",
+        "topic": "answer_offer",
+        "due_on": "2026-12-28"
+      }
+    }
+  ]
+}
