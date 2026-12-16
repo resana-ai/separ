@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pazira.resana.ai/events/pazira.offer.accepted.json",
+  "title": "pazira.offer.accepted",
+  "description": "The new hire accepted a stand-alone offer in the Pazira portal. No amounts.",
+  "$defs": {
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "product": {
+          "title": "Product",
+          "type": "string"
+        },
+        "ref_id": {
+          "title": "Ref Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "product",
+        "ref_id"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "subject",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "type": {
+      "const": "pazira.offer.accepted"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "tenantid": {
+      "type": "string"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "The new hire accepted a stand-alone offer in the Pazira portal. No amounts.",
+      "properties": {
+        "new_hire_id": {
+          "title": "New Hire Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "resana_user_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resana User Id"
+        },
+        "start_date": {
+          "format": "date",
+          "title": "Start Date",
+          "type": "string"
+        },
+        "employment_kind": {
+          "enum": [
+            "temporary",
+            "permanent",
+            "part_time",
+            "probation"
+          ],
+          "title": "Employment Kind",
+          "type": "string"
+        },
+        "accepted_at": {
+          "format": "date-time",
+          "title": "Accepted At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "new_hire_id",
+        "tenant_id",
+        "start_date",
+        "employment_kind",
+        "accepted_at"
+      ],
+      "title": "OfferAccepted",
+      "type": "object"
+    }
+  }
+}
