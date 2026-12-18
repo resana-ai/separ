@@ -1,0 +1,4 @@
+{"id": "q1", "question": "حداکثر مدت دوره آزمایشی چقدر است؟", "expected_citations": ["ماده ۱۱ قانون کار"], "expected_words": [["یک ماه", "۱ ماه"], ["سه ماه", "۳ ماه"]]}
+{"id": "q2", "question": "آیا کارفرما باید کارگر را بیمه کند؟", "expected_citations": ["ماده ۱۴۸ قانون کار"], "expected_words": [["بیمه"]]}
+{"id": "q3", "question": "سنوات پایان کار چگونه محاسبه می‌شود؟", "expected_citations": ["ماده ۲۴ قانون کار"], "expected_words": [["یک ماه", "۱ ماه"]]}
+{"id": "q4", "question": "برای دورهٔ بیمهٔ مسافرتی اروپا چقدر باید بپردازم؟", "expected_citations": [], "expected_words": []}
