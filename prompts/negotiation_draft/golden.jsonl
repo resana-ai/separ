@@ -1,0 +1,2 @@
+{"id": "n1", "flags": [{"title": "دوره آزمایشی ۶ ماه", "citation": "ماده ۱۱ قانون کار", "recommendation": "کاهش به ۳ ماه"}], "missing_items": [{"title": "شروع بیمه", "citation": "ماده ۱۴۸ قانون کار"}], "expected_phrases": ["با سلام و احترام", "ماده ۱۱ قانون کار", "ماده ۱۴۸ قانون کار"]}
+{"id": "n2", "flags": [{"title": "اخذ سفته بدون رسید", "citation": "ماده ۲۱ قانون کار", "recommendation": "درج قید حسن انجام کار"}], "missing_items": [], "expected_phrases": ["با سلام و احترام", "حسن انجام کار", "سفته"]}
