@@ -1,0 +1,27 @@
+src = ["apps/api/src"]
+target-version = "py312"
+line-length = 120
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+]
+ignore = [
+    "E501",   # line length
+    "B008",   # FastAPI Depends / File argument defaults
+    "B904",
+    "UP042",  # StrEnum
+]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
