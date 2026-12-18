@@ -1,0 +1,5 @@
+{"id": "c1", "clause_text": "مدت دوره آزمایشی قرارداد شش ماه تعیین می‌گردد و در این مدت طرفین مجاز به فسخ می‌باشند.", "expected": [{"category": "probation", "severity": "conflict", "citation": "ماده ۱۱ قانون کار"}]}
+{"id": "c2", "clause_text": "کارمند متعهد است یک فقره سفته به مبلغ ۵۰۰ میلیون ریال بابت حسن انجام کار تحویل دهد.", "expected": [{"category": "guarantee", "severity": "high_risk", "citation": "رویه مراجع حل اختلاف"}]}
+{"id": "c3", "clause_text": "حقوق ماهانه کارمند مبلغ ۱۲۰ میلیون ریال به صورت توافقی تعیین گردید.", "expected": [{"category": "compensation", "severity": "ambiguous", "citation": "ماده ۳۴ و ۳۵ قانون کار"}]}
+{"id": "c4", "clause_text": "کارفرما هیچ‌گونه سفته‌ای از کارمند دریافت نمی‌کند.", "expected": []}
+{"id": "c5", "clause_text": "ساعت کار ۴۴ ساعت در هفته است.", "expected": []}
