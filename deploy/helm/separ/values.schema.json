@@ -1,0 +1,167 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "image",
+    "host",
+    "gateway",
+    "components",
+    "core",
+    "kafka",
+    "cronJobs",
+    "secrets",
+    "postgres"
+  ],
+  "properties": {
+    "nameOverride": { "type": "string" },
+    "fullnameOverride": { "type": "string" },
+    "image": {
+      "type": "object",
+      "required": ["registry", "repository"],
+      "properties": {
+        "registry": { "type": "string" },
+        "repository": { "type": "string", "pattern": "^resana-ai/separ" },
+        "requireDigests": { "type": "boolean" },
+        "digests": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": { "type": "string", "pattern": "^(sha256:[0-9a-f]{64})?$" }
+        },
+        "tag": { "type": "string", "pattern": "^((0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?)?$" }
+      }
+    },
+    "host": {
+      "type": "string",
+      "enum": ["separ.resana.ai", "separ.resana.dwin.codes"]
+    },
+    "gateway": {
+      "type": "object",
+      "required": ["name", "namespace"],
+      "properties": {
+        "name": { "type": "string" },
+        "namespace": { "type": "string" }
+      }
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["enabled", "resources"],
+        "properties": {
+          "enabled": { "type": "boolean" },
+          "image": { "type": "string" },
+          "port": { "type": "integer" },
+          "args": { "type": "array", "items": { "type": "string" } },
+          "replicas": { "type": "integer", "minimum": 1 },
+          "runtimeClassName": { "type": "string" },
+          "nodeSelector": { "type": "object" },
+          "resources": {
+            "type": "object",
+            "required": ["requests", "limits"],
+            "properties": {
+              "requests": {
+                "type": "object",
+                "required": ["cpu", "memory"],
+                "properties": {
+                  "cpu": { "type": "string" },
+                  "memory": { "type": "string" }
+                }
+              },
+              "limits": {
+                "type": "object",
+                "required": ["memory"],
+                "properties": {
+                  "memory": { "type": "string" },
+                  "cpu": { "type": "string" }
+                }
+              }
+            }
+          },
+          "autoscaling": {
+            "type": "object",
+            "properties": {
+              "enabled": { "type": "boolean" },
+              "minReplicas": { "type": "integer" },
+              "maxReplicas": { "type": "integer" },
+              "targetCPU": { "type": "integer" }
+            }
+          },
+          "keda": {
+            "type": "object",
+            "properties": {
+              "enabled": { "type": "boolean" },
+              "topic": { "type": "string" },
+              "consumerGroup": { "type": "string" },
+              "lagThreshold": { "type": "string" },
+              "minReplicas": { "type": "integer" },
+              "maxReplicas": { "type": "integer" }
+            }
+          },
+          "probes": {
+            "type": "object",
+            "properties": {
+              "liveness": { "type": "string", "pattern": "^(/livez|/api/healthz)$" },
+              "readiness": { "type": "string", "pattern": "^(/readyz|/api/healthz)$" },
+              "startup": { "type": "string", "pattern": "^(/livez|/api/healthz)$" }
+            }
+          }
+        }
+      }
+    },
+    "core": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "apiUrl"],
+      "properties": {
+        "issuer": { "type": "string" },
+        "apiUrl": { "type": "string" }
+      }
+    },
+    "kafka": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bootstrap"],
+      "properties": { "bootstrap": { "type": "string" } }
+    },
+    "monitoringNamespace": { "type": "string" },
+    "cronJobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "schedule", "args"],
+        "properties": {
+          "name": { "type": "string" },
+          "schedule": { "type": "string" },
+          "component": { "type": "string" },
+          "args": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "secrets": {
+      "type": "object",
+      "required": ["store", "path"],
+      "properties": {
+        "store": { "type": "string" },
+        "path": { "type": "string" }
+      }
+    },
+    "postgres": {
+      "type": "object",
+      "required": ["instances", "storage", "backups"],
+      "properties": {
+        "instances": { "type": "integer" },
+        "storage": { "type": "string" },
+        "backups": {
+          "type": "object",
+          "required": ["objectStore", "retention"],
+          "properties": {
+            "objectStore": { "type": "string" },
+            "retention": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}
