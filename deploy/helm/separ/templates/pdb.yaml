@@ -1,0 +1,18 @@
+{{- range $name, $c := .Values.components }}
+{{- if and $c.enabled (or (and $c.replicas (ge (int $c.replicas) 2)) (and $c.autoscaling $c.autoscaling.enabled)) }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  labels:
+    {{- include "resana-service.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $name }}
+spec:
+  minAvailable: {{ eq $name "api" | ternary 2 1 }}
+  selector:
+    matchLabels:
+      {{- include "resana-service.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $name }}
+{{- end }}
+{{- end }}
