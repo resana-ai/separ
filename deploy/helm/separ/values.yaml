@@ -1,0 +1,91 @@
+image:
+  # Set to true to prevent a release that still uses a tag for any rendered workload.
+  requireDigests: false
+  registry: ghcr.io
+  repository: resana-ai/separ
+  tag: ""
+  # API-backed jobs inherit api unless the component has its own pin.
+  # Example keys are api, web and worker. Values are sha256 plus 64 hex digits.
+  digests: {}
+
+host: separ.resana.ai
+gateway:
+  name: public
+  namespace: envoy-gateway-system
+
+components:
+  web:
+    enabled: true
+    port: 3000
+    replicas: 3
+    resources:
+      requests:
+        cpu: 100m
+        memory: 192Mi
+      limits:
+        memory: 384Mi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 10
+      targetCPU: 70
+    probes:
+      liveness: /api/healthz
+      readiness: /api/healthz
+      startup: /api/healthz
+  api:
+    enabled: true
+    port: 8000
+    args: ["separ_api"]
+    replicas: 3
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        memory: 512Mi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPU: 65
+    probes:
+      liveness: /livez
+      readiness: /readyz
+      startup: /livez
+  worker:
+    enabled: true
+    image: api
+    args: ["separ_api.worker"]
+    replicas: 2
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        memory: 512Mi
+    autoscaling:
+      enabled: false
+
+# The Vault path below must hold DATABASE_URL, SEPAR_DATA_KEY and CORE_CLIENT_SECRET for the backend,
+# and SESSION_SECRET (at least 32 characters) for the web app.
+
+# Resana Core: who signs tokens, and the platform API. Set both per environment.
+core:
+  issuer: ""
+  apiUrl: ""
+kafka:
+  bootstrap: kafka-bootstrap.kafka.svc:9092
+
+monitoringNamespace: monitoring
+
+cronJobs: []
+secrets:
+  store: vault
+  path: products/separ
+postgres:
+  instances: 3
+  storage: 50Gi
+  backups:
+    objectStore: separ-backups
+    retention: 30d
