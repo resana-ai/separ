@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2" # before the migration, which needs it
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+data:
+  OTEL_ENDPOINT: "http://otel-collector:4317"
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  CORE_ISSUER: {{ .Values.core.issuer | quote }}
+  CORE_API_URL: {{ .Values.core.apiUrl | quote }}
+  CORE_CLIENT_ID: "separ-api"
+  KAFKA_BOOTSTRAP: {{ .Values.kafka.bootstrap | quote }}
+  SEPAR_WEB_URL: {{ printf "https://%s" .Values.host | quote }}
+  SEPAR_API_URL: {{ printf "https://%s" .Values.host | quote }}
+  MCP_ALLOWED_HOSTS: {{ printf "%s,%s-api:*" .Values.host .Release.Name | quote }}
+  # the web app
+  API_INTERNAL_URL: {{ printf "http://%s-api:8000" .Release.Name | quote }}
+  APP_URL: {{ printf "https://%s" .Values.host | quote }}
+  OIDC_ISSUER: {{ .Values.core.issuer | quote }}
+  OIDC_CLIENT_ID: "separ-web"
+  RESANA_COPILOT_URL: {{ with .Values.core.issuer }}{{ printf "%s/copilot" . | quote }}{{ else }}""{{ end }}
+  CORS_ORIGINS: {{ printf "https://%s" .Values.host | quote }}
