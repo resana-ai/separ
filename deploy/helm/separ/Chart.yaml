@@ -1,0 +1,17 @@
+apiVersion: v2
+name: separ
+description: Separ — offers, employment contracts and labor rights
+type: application
+version: 0.0.0
+appVersion: "0.0.0"
+icon: https://raw.githubusercontent.com/resana-ai/separ/main/brand/separ-icon-512.png
+home: https://github.com/resana-ai/separ
+sources:
+  - https://github.com/resana-ai/separ
+maintainers:
+  - name: Resana Engineering
+    email: engineering@resana.ai
+annotations:
+  category: WebApplications
+  licenses: LicenseRef-Proprietary
+
