@@ -1,0 +1,209 @@
+# Separ in the Resana registry. This file is authoritative; Core's copy under deploy/products/ is made from it
+# byte for byte by scripts/sync_manifests.py in the Core checkout.
+id: separ
+name:
+  en: Separ
+  fa: سپر
+summary:
+  en: "Review an offer or contract, calculate pay and severance, and learn your labour rights with cited sources."
+  fa: "آفر یا قرارداد را بررسی کنید، حقوق و سنوات را حساب کنید و حق و حقوق کاری‌تان را با منبع قانونی بشناسید."
+public_url: ${SEPAR_WEB_URL:-http://localhost:3330}
+api_url: ${SEPAR_API_URL:-http://localhost:9330}
+mcp:
+  url: ${SEPAR_API_URL:-http://localhost:9330}/mcp/
+  audience: separ
+oidc_clients:
+- client_id: separ-web
+  name: Separ web
+  type: public
+  first_party: true
+  redirect_uris:
+  - ${SEPAR_WEB_URL:-http://localhost:3330}/api/auth/callback
+  post_logout_redirect_uris:
+  - ${SEPAR_WEB_URL:-http://localhost:3330}
+  scopes:
+  - openid
+  - profile
+  - email
+  - offline_access
+  - separ.*
+  - core.me:read
+  - core.ai:use
+  - core.agents:write
+  - core.approvals:write
+- client_id: separ-api
+  name: Separ API
+  grant_types:
+  - client_credentials
+  scopes:
+  - platform
+  - separ.*
+  - core.orgs:read
+  - core.people:read
+  - core.authz:read
+  - core.dsr:write
+  - core.billing:write
+  - core.notifications:write
+  - core.audit:write
+  - core.reference:read
+  - core.ai:use
+  - core.files:write
+  - core.documents:use
+  - core.grants:write
+  - core.approvals:write
+  - core.messages:write
+scopes:
+- name: separ.cases:read
+  description:
+    en: "Read your cases"
+    fa: "دیدن پرونده‌های شما"
+  agent: true
+- name: separ.cases:write
+  description:
+    en: "Create and delete your cases"
+    fa: "ساخت و حذف پرونده"
+  agent: true
+  outside: false
+- name: separ.reviews:read
+  description:
+    en: "Read contract reviews"
+    fa: "دیدن نتیجهٔ بررسی قرارداد"
+  agent: true
+- name: separ.reviews:write
+  description:
+    en: "Review an offer or contract"
+    fa: "بررسی آفر یا قرارداد"
+  agent: true
+- name: separ.calculations:write
+  description:
+    en: "Calculate pay, severance and bonus"
+    fa: "محاسبهٔ حقوق، سنوات و عیدی"
+  agent: true
+- name: separ.questions:read
+  description:
+    en: "Read your labour law questions"
+    fa: "دیدن سؤال‌های حقوق کار"
+  agent: true
+- name: separ.questions:write
+  description:
+    en: "Ask a labour law question"
+    fa: "پرسیدن سؤال حقوق کار"
+  agent: true
+- name: separ.letters:write
+  description:
+    en: "Draft negotiation letters"
+    fa: "نوشتن پیام مذاکره"
+  agent: true
+- name: separ.lawyers:read
+  description:
+    en: "Find verified lawyers"
+    fa: "پیدا کردن وکیل تأییدشده"
+  agent: true
+- name: separ.shares:write
+  description:
+    en: "Share a case with a lawyer"
+    fa: "اشتراک پرونده با وکیل"
+  agent: true
+- name: separ.consultations:write
+  description:
+    en: "Book a consultation"
+    fa: "رزرو مشاوره"
+  agent: true
+  outside: false
+- name: separ.console:read
+  description:
+    en: "See the reference data console"
+    fa: "دیدن پنل تیم رسانا"
+  staff_only: true
+- name: separ.console:write
+  description:
+    en: "Review rule sets and lawyers"
+    fa: "بررسی جدول‌ها و وکلا"
+  staff_only: true
+events:
+  publishes:
+  - separ.case.created
+  - separ.review.completed
+  - separ.case.deleted
+  - separ.deadline.approaching
+  consumes:
+  - core.dsr.requested
+  - core.user.deleted
+  - core.consent.revoked
+  - core.entitlement.changed
+  - core.application.status_changed
+  - jooya.application.submitted
+  - pazira.offer.accepted
+tools:
+  review_contract: read
+  calculate_rights: read
+  ask_labor_law: read
+  share_case_with_lawyer: outward
+  list_my_cases: read
+  search_records: read
+  find_lawyers: read
+  create_negotiation_draft: write
+  compare_offers: read
+  draft_letter: write
+  send_letter: outward
+  get_case: read
+  get_next_steps: read
+  dismiss_suggestion: write
+  create_case: write
+  update_case: write
+  add_offer: write
+  update_offer_terms: write
+  get_offer_priorities: read
+  set_offer_priorities: write
+  review_contract_again: write
+  update_review_finding: write
+  list_negotiation_drafts: read
+  edit_negotiation_draft: write
+  get_negotiation_plan: read
+  save_negotiation_plan: write
+  write_negotiation_message: write
+  edit_negotiation_message: write
+  list_letter_kinds: read
+  list_letters: read
+  get_letter: read
+  edit_letter: write
+  show_pay_tables: read
+  save_calculation: write
+  list_saved_calculations: read
+  list_questions: read
+  retry_question: write
+  get_usage: read
+  list_reminders: read
+  suggest_dates: read
+  add_reminder: write
+  update_reminder: write
+  get_lawyer: read
+  list_consultations: read
+  book_consultation: outward
+  cancel_consultation: outward
+  list_case_shares: read
+  stop_sharing_case: outward
+  list_consultation_requests: read
+  confirm_consultation: outward
+  decline_consultation: outward
+  answer_offer: critical
+  delete_saved_item: critical
+  open_separ_page: read
+limits:
+  reviews_per_month:
+    en: "Reviews per month"
+    fa: "بررسی در ماه"
+    kind: count
+  questions_per_month:
+    en: "Questions per month"
+    fa: "سؤال در ماه"
+    kind: count
+plans:
+- id: separ-free
+  name_en: Free
+  name_fa: رایگان
+  price_month_irr: 0
+  default: true
+  limits:
+    reviews_per_month: 2
+    questions_per_month: 10
