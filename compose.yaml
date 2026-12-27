@@ -1,0 +1,74 @@
+name: separ
+
+x-python: &python
+  build: { context: ., dockerfile: deploy/docker/python.Dockerfile }
+  env_file: [.env.dev]
+  environment:
+    ENVIRONMENT: development
+    # Standalone Core, using its browser and container addresses.
+    CORE_ISSUER: ${CORE_ISSUER:-http://localhost:8080}
+    CORE_API_URL: ${CORE_DOCKER_URL:-http://host.docker.internal:8080}
+    CORE_JWKS_URL: ${CORE_DOCKER_URL:-http://host.docker.internal:8080}/.well-known/jwks.json
+    CORE_CLIENT_SECRET: ${CORE_CLIENT_SECRET:?see .env.example}
+    SEPAR_DATA_KEY: ${SEPAR_DATA_KEY:?see .env.example}
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    postgres: { condition: service_healthy }
+    redpanda: { condition: service_healthy }
+
+services:
+  migrate:
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+    command: ["separ_api.migrate", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+    command: ["separ_api"]
+    ports: ["9330:8000"]  # the api_url in deploy/resana/product.yaml
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
+      interval: 5s
+      retries: 20
+    develop:
+      watch:
+        - { action: sync+restart, path: apps/api/src, target: /src/apps/api/src }
+
+  worker:  # reviews, Core cleanup, and events in both directions
+    <<: *python
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+    command: ["separ_api.worker"]
+
+  web:
+    build: { context: ., dockerfile: deploy/docker/next.Dockerfile, args: { APP: web } }
+    environment:
+      ENVIRONMENT: development
+      API_INTERNAL_URL: http://api:8000
+      APP_URL: http://localhost:3330
+      OIDC_ISSUER: ${CORE_DOCKER_URL:-http://host.docker.internal:8080}
+      OIDC_PUBLIC_ISSUER: ${CORE_ISSUER:-http://localhost:8080}
+      OIDC_CLIENT_ID: separ-web
+      RESANA_COPILOT_URL: ${CORE_ISSUER:-http://localhost:8080}/copilot
+      SESSION_SECRET: ${SESSION_SECRET:?see .env.example}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["3330:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  postgres:
+    image: ${MIRROR:-docker.io}/library/postgres:18-alpine
+    environment: { POSTGRES_USER: separ, POSTGRES_PASSWORD: separ, POSTGRES_DB: separ }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U separ"], interval: 3s, retries: 30 }
+    volumes: [pg:/var/lib/postgresql]
+
+  redpanda:
+    image: ${MIRROR:-docker.io}/redpandadata/redpanda:v26.2.2
+    command: ["redpanda", "start", "--mode", "dev-container", "--smp", "1", "--overprovisioned"]
+    healthcheck: { test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"], interval: 5s, retries: 30 }
+
+volumes:
+  pg: {}
