@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Release.Name }}-smoke-test
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+    app.kubernetes.io/component: smoke
+  annotations:
+    helm.sh/hook: test
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: test
+      image: {{ include "separ.workloadImage" (dict "root" . "component" "api") | quote }}
+      command:
+        - python
+        - -c
+        - |
+          import urllib.request, sys
+          try:
+              res = urllib.request.urlopen("http://{{ .Release.Name }}-api:8000/livez")
+              sys.exit(0 if res.status == 200 else 1)
+          except Exception:
+              sys.exit(1)
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
