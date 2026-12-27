@@ -1,0 +1,101 @@
+# Standalone production file. Core, PostgreSQL and the broker are external; .env.example names every variable.
+name: separ
+x-hardened: &hardened
+  networks: [products]
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+x-python: &python
+  <<: *hardened
+  build:
+    context: .
+    dockerfile: deploy/docker/python.Dockerfile
+    args: { APP: api }
+x-env: &env
+  ENVIRONMENT: production
+  LOG_LEVEL: INFO
+  DATABASE_URL: ${SEPAR_DATABASE_URL:?required}
+  SEPAR_DATA_KEY: ${SEPAR_DATA_KEY:?required}
+  KAFKA_BOOTSTRAP: ${RESANA_KAFKA_BOOTSTRAP:?required}
+  CORE_ISSUER: ${CORE_PUBLIC_URL:?required}
+  CORE_JWKS_URL: ${CORE_INTERNAL_URL:?required}/.well-known/jwks.json
+  CORE_API_URL: ${CORE_INTERNAL_URL:?required}
+  CORE_CLIENT_ID: separ-api
+  CORE_CLIENT_SECRET: ${SEPAR_CORE_CLIENT_SECRET:?required}
+  SEPAR_WEB_URL: ${SEPAR_WEB_URL:?required}
+  SEPAR_API_URL: ${SEPAR_API_URL:?required}
+  CORS_ORIGINS: ${SEPAR_WEB_URL:?required}
+  MCP_ALLOWED_HOSTS: ${SEPAR_MCP_ALLOWED_HOSTS:-separ-api:8000}
+  # connections one process may open: the two together, times the processes, stay below the database's limit
+  DB_POOL_SIZE: ${SEPAR_DB_POOL_SIZE:-5}
+  DB_MAX_OVERFLOW: ${SEPAR_DB_MAX_OVERFLOW:-5}
+  WEB_CONCURRENCY: ${SEPAR_WEB_CONCURRENCY:-1}
+  WORKER_JOBS: ${SEPAR_WORKER_JOBS:-4}
+  PERSON_WRITES_PER_MINUTE: ${SEPAR_PERSON_WRITES_PER_MINUTE:-120}
+  COMPANY_AI_PER_MINUTE: ${SEPAR_COMPANY_AI_PER_MINUTE:-60}
+
+services:
+  separ-migrate:  # once, before anything else starts
+    <<: *python
+    restart: "no"
+    command: ["separ_api.migrate", "upgrade", "head"]
+    environment:
+      <<: *env
+      DATABASE_URL: ${SEPAR_MIGRATION_DATABASE_URL:?required}
+
+  separ-api:
+    <<: *python
+    networks:
+      products: { aliases: [separ-api] }
+    command: ["separ_api"]
+    environment: *env
+    expose: ["8000"]
+    depends_on:
+      separ-migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/readyz', timeout=3)"]
+      start_period: 25s
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  separ-worker:  # reviews, reminders, removal of files and grants, events in both directions
+    <<: *python
+    command: ["separ_api.worker"]
+    environment: *env
+    depends_on:
+      separ-migrate: { condition: service_completed_successfully }
+
+  separ-web:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: deploy/docker/next.Dockerfile
+      args: { APP: web }
+    tmpfs: ["/tmp", "/app/apps/web/.next/cache:uid=10001,gid=10001"]
+    expose: ["3000"]
+    environment:
+      ENVIRONMENT: production
+      API_INTERNAL_URL: http://separ-api:8000
+      APP_URL: ${SEPAR_WEB_URL:?required}
+      RESANA_RENEWAL_REDIS_URL: "${RESANA_RENEWAL_REDIS_URL:-}"
+      RESANA_RENEWAL_SECRET: "${SEPAR_RENEWAL_SECRET:-}"
+      OIDC_ISSUER: ${CORE_PUBLIC_URL:?required}
+      OIDC_CLIENT_ID: separ-web
+      RESANA_COPILOT_URL: ${CORE_PUBLIC_URL:?required}/copilot
+      SESSION_SECRET: ${SEPAR_SESSION_SECRET:?required}
+    depends_on:
+      separ-api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      start_period: 15s
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+networks:
+  products:
+    external: true
+    name: resana-production
