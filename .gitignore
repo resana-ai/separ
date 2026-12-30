@@ -60,3 +60,7 @@ docker-compose.override.yml
 *.swp
 *.swo
 .env
+
+/.specify/
+/.claude/skills/
+/.agents/skills/
