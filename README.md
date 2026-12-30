@@ -1,14 +1,24 @@
-<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Separ" width="80" height="80"></p>
+<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Separ" width="64" height="64"></p>
 
 <h1 align="center">Separ</h1>
 
-<p align="center"><strong>Find the clause worth asking about before you sign.</strong></p>
+<p align="center"><strong>Read the fine print before you say yes</strong></p>
+
+A higher salary might come with longer hours or a shorter notice period. Use Separ to compare up to four offers, flag contract language worth discussing and turn the differences into specific questions for your next conversation.
 
 <p align="center">
-<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="14 feature guides" height="28"></a>
-<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/interfaces.svg" alt="107 API operations" height="28"></a>
-<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/agents.svg" alt="3 guided workflows" height="28"></a>
-<a href="docs/guide/en/deployment.md"><img src="docs/guide/badges/kubernetes.svg" alt="3 Kubernetes workloads" height="28"></a>
+<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="14 Guides" height="28"></a>
+<a href="docs/guide/en/interfaces.md#http-operations"><img src="docs/guide/badges/interfaces.svg" alt="107 API" height="28"></a>
+<a href="docs/guide/en/agents.md#registered-workflows"><img src="docs/guide/badges/agents.svg" alt="3 Workflows" height="28"></a>
+<a href="docs/guide/en/interfaces.md#mcp-tools"><img src="docs/guide/badges/tools.svg" alt="54 MCP tools" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/kubernetes.svg" alt="3 Workloads" height="28"></a>
+</p>
+
+<p align="center">
+<a href="DEVELOPMENT.md"><img src="docs/guide/badges/python.svg" alt="Python" height="28"></a>
+<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/fastapi.svg" alt="FastAPI" height="28"></a>
+<a href="docs/architecture/system.json"><img src="docs/guide/badges/postgres.svg" alt="PostgreSQL" height="28"></a>
+<a href="docs/guide/en/index.md"><img src="docs/guide/badges/web.svg" alt="Next.js" height="28"></a>
 </p>
 
 <p align="center">
@@ -24,15 +34,23 @@
 </a>
 </p>
 
-Review an offer or contract, calculate pay and severance, and learn your labour rights with cited sources.
+**1** [Review a contract](docs/guide/en/features.md#topic-review-contract) · **2** [Compare two to four offers](docs/guide/en/features.md#topic-compare-offers) · **3** [Ask for better pay](docs/guide/en/features.md#topic-ask-for-more)
 
-[View a static illustration](docs/images/journey.png) · [Open the animated workflow](docs/images/journey.gif)
+### Inside Separ
+
+Find the clause worth asking about before you sign. Review an offer or contract, calculate pay and severance, and learn your labour rights with cited sources.
+
+[![Separ home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 ## Start with a real task
 
 ### Find the clause that changed between offers
 
 Compare two offer versions. Highlight a changed notice period and the date it takes effect. Preserve the original wording, draft a clarification and choose exactly what to share with an adviser.
+
+![Separ workspace in English](docs/images/workspace.png)
+
+### Follow the workflow
 
 <p align="center"><img src="docs/guide/figures/guide-review-contract.svg" alt="Review a contract" width="624"></p>
 
@@ -42,12 +60,23 @@ Compare two offer versions. Highlight a changed notice period and the date it ta
 | 2 | [Compare two to four offers](docs/guide/en/features.md#topic-compare-offers) | Compare net pay only when the applicable rules have been reviewed. |
 | 3 | [Ask for better pay](docs/guide/en/features.md#topic-ask-for-more) | Read the draft for the requested amount and keep your private minimum out of the message. |
 
-![Separ workspace in English](docs/images/workspace.png)
+**[Select two offers and choose the terms that matter most to you.](docs/guide/en/features.md)**
+
+![Select two offers and choose the terms that matter most to you.](docs/images/workflow.png)
 
 > [!TIP]
 > **Every claim is traceable to a clause.** Check the clause number and original wording before using a summary. Compare the start date, currency, notice period and conditions. Take unanswered legal questions to a qualified adviser.
 
+**[Set reminders for renewal dates, notice periods and other deadlines you want to revisit.](docs/guide/en/features.md)**
+
+![Set reminders for renewal dates, notice periods and other deadlines you want to revisit.](docs/images/detail.png)
+
 ## AI agents and human review
+
+<p>
+<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/copilot.svg" alt="AI assistant" height="28"></a>
+<a href="docs/guide/en/agents.md#access-and-effects"><img src="docs/guide/badges/permissions.svg" alt="Permissions" height="28"></a>
+</p>
 
 Open Copilot in the relevant account. Try this request against a record you can inspect.
 
@@ -117,6 +146,10 @@ Use the [interface inventory](docs/guide/en/interfaces.md) to identify the opera
 
 ## Install with Docker
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-docker"><img src="docs/guide/badges/docker.svg" alt="Docker Compose" height="28"></a>
+</p>
+
 Run these commands in a checkout of this repository with Docker, Compose v2 and Make available. Start Core and copy the development environment template. Use a new data-encryption key, a separate session secret and the client secret issued by Core. Preserve the data key for the lifetime of its records. Rehearse with a fictional contract.
 
 ```bash
@@ -135,6 +168,10 @@ docker compose logs --tail=60 web api worker
 [Deployment guide](docs/guide/en/deployment.md) · [First workflow](docs/guide/en/features.md) · [Developer setup](DEVELOPMENT.md)
 
 ## Kubernetes and Helm
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/helm.svg" alt="Helm" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/kubernetes.svg" alt="Separ Helm chart and 3 workloads" width="624"></p>
 
@@ -168,6 +205,10 @@ Check access to one synthetic case with its owner before and after a worker rest
 
 ## Ansible release checks
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-ansible"><img src="docs/guide/badges/ansible.svg" alt="Ansible" height="28"></a>
+</p>
+
 Use [the release playbook](deploy/ansible/release.yml) from the product checkout. The initial check leaves the cluster unchanged. Prepare an absolute, private values file for your target environment.
 
 ```bash
@@ -182,6 +223,13 @@ ansible-playbook -i localhost, deploy/ansible/release.yml --check
 [Review values, rollout and recovery](docs/guide/en/deployment.md) before enabling an install. Choose a single owner for a release. Check the existing state before switching tools.
 
 ## OpenTofu, Terraform and GitOps
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-infrastructure"><img src="docs/guide/badges/tofu.svg" alt="OpenTofu" height="28"></a>
+<a href="deploy/cloud/preview/main.tf"><img src="docs/guide/badges/terraform.svg" alt="Terraform" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-vagrant"><img src="docs/guide/badges/vagrant.svg" alt="Vagrant" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-flux"><img src="docs/guide/badges/flux.svg" alt="Flux GitOps" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/infrastructure.svg" alt="OpenTofu, Helm and Terraform" width="624"></p>
 
@@ -203,13 +251,16 @@ The sample chart renders **24 Kubernetes objects** without test hooks. Open the 
 
 ### Verify a release from GitHub and GHCR
 
+<p>
+<a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
+<a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
+</p>
+
 Before rolling out Separ, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
 [Follow the release, VM and GitOps instructions](docs/guide/en/deployment.md) · [Explore the interactive guide](docs/explore.html#infrastructure)
 
 ## Explore the guides
-
-[![Separ home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 [![Separ interactive manual in dark mode](docs/images/manual-dark.png)](docs/explore.html)
 
