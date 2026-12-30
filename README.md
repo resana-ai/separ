@@ -71,6 +71,14 @@ Compare two offer versions. Highlight a changed notice period and the date it ta
 
 ![Set reminders for renewal dates, notice periods and other deadlines you want to revisit.](docs/images/detail.png)
 
+### Turn an offer into a specific request
+
+Enter the hours, gross pay, annual extras and contract length for each offer. Compare them on the same basis, then write down what would change your decision. A draft lets you check the wording before you choose a recipient.
+
+**[Check gross pay, annual extras, working hours and term length in one offer.](docs/guide/en/features.md)**
+
+![Check gross pay, annual extras, working hours and term length in one offer.](docs/images/page.png)
+
 ## AI agents and human review
 
 <p>
@@ -111,6 +119,10 @@ sequenceDiagram
 
 > [!CAUTION]
 > A summary may omit an exception or effective date. Retain both original documents and review the full clause with a qualified person before signing.
+
+**[Draft a request for two remote days a week before choosing a recipient.](docs/guide/en/features.md)**
+
+![Draft a request for two remote days a week before choosing a recipient.](docs/images/context.png)
 
 ## System design
 
@@ -255,6 +267,8 @@ The sample chart renders **24 Kubernetes objects** without test hooks. Open the 
 <a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
 <a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
 </p>
+
+[Download the release package](https://github.com/resana-ai/separ/releases) · [Browse GitHub Packages](https://github.com/orgs/resana-ai/packages)
 
 Before rolling out Separ, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
