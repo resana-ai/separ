@@ -81,7 +81,7 @@ it.each(["fa", "en"] as const)("a scenario names its older table and its unsigne
   expect(container).toHaveTextContent("ماده ۵۹ قانون کار");
 });
 
-const market: Market = {
+const market = {
   status: "ok",
   role_fa: "کارشناس فروش",
   role_en: "Sales specialist",
@@ -94,7 +94,7 @@ const market: Market = {
   published_at: "2026-12-01T00:00:00Z",
   url: null,
   position: null,
-};
+} satisfies Market;
 
 it.each(["fa", "en"] as const)("reported pay names the actual region and flags a missing city match (%s)", (locale) => {
   const { container, unmount } = show(<MarketPay market={market} />, locale);
