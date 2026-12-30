@@ -6,10 +6,9 @@ import { BookOpenText, Download, PenLine, Save, Trash2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/action-form";
 import { AppLink } from "@/components/app-link";
-import { AreaField } from "@/components/form-field";
 import { Section } from "@/components/parts";
 import { RefineHere } from "@/components/refine-here";
-import { SendLetter } from "@/components/send-letter";
+import { LetterText, SendLetter } from "@/components/send-letter";
 import { call } from "@/lib/api/raw";
 import { unwrap } from "@/lib/api/server";
 import { formatter } from "@/lib/format";
@@ -60,7 +59,7 @@ export default async function LetterPage({ params }: RecordProps) {
         <Section icon={<PenLine />} title={t("draft")} description={t("draftBody")}>
           <ActionForm key={letter.text} action={saveLetter} success={t("saved")} className="grid gap-4">
             <input type="hidden" name="id" value={id} />
-            <AreaField name="text" label={t("text")} defaultValue={letter.text} rows={18} required maxLength={8000} lang="fa" dir="rtl" data-letter={letter.kind} />
+            <LetterText text={letter.text} kind={letter.kind} />
             <RefineHere target="text" surface={`letters.${letter.kind}`} field={`Formal letter to an employer: ${letter.kind}`} />
             <div className="flex flex-wrap gap-2">
               <SubmitButton><Save aria-hidden /> {t("save")}</SubmitButton>

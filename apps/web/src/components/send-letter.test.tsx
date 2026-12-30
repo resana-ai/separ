@@ -10,7 +10,7 @@ const send = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/mutations", () => ({ sendLetter: send }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
-import { SendLetter } from "./send-letter";
+import { LetterText, SendLetter } from "./send-letter";
 
 const letter = { id: "l1", review_id: "a".repeat(64), kind: "offer_reply", text: "درخواست بازنگری دارم.", sent: [] } as unknown as Letter;
 
@@ -23,6 +23,44 @@ describe.each(["fa", "en"] as const)("sending a letter (%s)", (locale) => {
       </NextIntlClientProvider>,
     );
 
+  it("follows the draft language while editing without changing the text or sending it", async () => {
+    send.mockReset();
+    const user = userEvent.setup();
+    const { container } = render(
+      <NextIntlClientProvider locale={locale} messages={{ fa, en }[locale]} timeZone="Asia/Tehran">
+        <LetterText kind="offer_reply" text={letter.text} />
+      </NextIntlClientProvider>,
+    );
+    const draft = container.querySelector<HTMLTextAreaElement>("[data-letter=offer_reply]")!;
+    expect(draft).toHaveAttribute("lang", "fa");
+    expect(draft).toHaveAttribute("dir", "auto");
+    expect(draft).toHaveValue(letter.text);
+    await user.clear(draft);
+    expect(draft).not.toHaveAttribute("lang");
+    const text = "2026-12-28\nPlease confirm the start date.";
+    await user.type(draft, text);
+    expect(draft).toHaveAttribute("lang", "en");
+    expect(draft).toHaveValue(text);
+    await user.clear(draft);
+    await user.type(draft, "۱۴۰۵، درخواست بازنگری دارم.");
+    expect(draft).toHaveAttribute("lang", "fa");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("previews edited English as English even on the Persian interface", async () => {
+    send.mockReset();
+    const user = userEvent.setup();
+    const text = "Could you confirm the agreed hours?";
+    show({ ...letter, text });
+    await user.type(screen.getByLabelText(new RegExp(t.to)), "hr@aban.test");
+    await user.click(screen.getByRole("button", { name: t.review }));
+    const message = screen.getByText(text);
+    expect(message).toHaveAttribute("lang", "en");
+    expect(message).toHaveAttribute("dir", "auto");
+    await user.keyboard("{Escape}");
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("shows the address and the text, and sends only after the person agrees", async () => {
     send.mockReset().mockResolvedValue({ ok: true });
     const user = userEvent.setup();
@@ -33,6 +71,7 @@ describe.each(["fa", "en"] as const)("sending a letter (%s)", (locale) => {
     expect(dialog).toHaveTextContent("hr@aban.test");
     expect(dialog).toHaveTextContent("sara@example.test");
     expect(dialog).toHaveTextContent(letter.text);
+    expect(screen.getByText(letter.text)).toHaveAttribute("lang", "fa");
     expect(send).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: t.sendNow }));
     await waitFor(() => expect(send).toHaveBeenCalledOnce());

@@ -10,8 +10,27 @@ import { useEffect, useRef, useState } from "react";
 import { formatter } from "@/lib/format";
 import { sendLetter } from "@/lib/mutations";
 import type { Letter } from "@/lib/types";
-import { TextField } from "./form-field";
+import { AreaField, TextField } from "./form-field";
 import { Section } from "./parts";
+
+// Templates start in Persian. A person can replace the text in either language,
+// independently of the interface, or start a message with a date or a quotation.
+function draftLanguage(text: string) {
+  const first = text.match(/\p{Letter}/u)?.[0];
+  if (first && /\p{Script=Arabic}/u.test(first)) return "fa";
+  if (first && /\p{Script=Latin}/u.test(first)) return "en";
+  return undefined;
+}
+
+export function LetterText({ text, kind }: Pick<Letter, "text" | "kind">) {
+  const t = useTranslations("letters");
+  const [language, setLanguage] = useState(() => draftLanguage(text));
+  return (
+    <AreaField name="text" label={t("text")} defaultValue={text} rows={18} required maxLength={8000}
+      lang={language} dir="auto" data-letter={kind}
+      onInput={(event) => setLanguage(draftLanguage(event.currentTarget.value))} />
+  );
+}
 
 /** Sends the saved letter by e-mail. The person sees the address, the subject and the text, and agrees, before it goes. */
 export function SendLetter({ letter, email }: { letter: Letter; email?: string | null }) {
@@ -96,7 +115,7 @@ export function SendLetter({ letter, email }: { letter: Letter; email?: string |
         loading={sending}
         onConfirm={send}
       >
-        <p lang="fa" dir="rtl" tabIndex={0} className="max-h-[clamp(9rem,39dvh,30rem)] overflow-y-auto whitespace-pre-wrap rounded-control border border-line p-3 text-sm [overflow-wrap:anywhere]">
+        <p lang={draftLanguage(ready?.text ?? "")} dir="auto" tabIndex={0} className="max-h-[clamp(9rem,39dvh,30rem)] overflow-y-auto whitespace-pre-wrap rounded-control border border-line p-3 text-sm [overflow-wrap:anywhere]">
           {ready?.text}
         </p>
       </ConfirmDialog>
