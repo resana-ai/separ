@@ -64,6 +64,29 @@ describe.each(["fa", "en"] as const)("sending a letter (%s)", (locale) => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("validates first, then returns to Review after Escape or Cancel without sending", async () => {
+    send.mockReset();
+    const user = userEvent.setup();
+    show(letter);
+    const review = screen.getByRole("button", { name: t.review });
+    const recipient = screen.getByLabelText(new RegExp(t.to));
+    await user.click(review);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    await user.type(recipient, "hr@aban.test");
+    await user.click(review);
+    const cancel = screen.getByRole("button", { name: t.sendCancel });
+    expect(cancel).toHaveFocus();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(review).toHaveFocus());
+    expect(recipient).toHaveValue("hr@aban.test");
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("hr@aban.test");
+    await user.click(screen.getByRole("button", { name: t.sendCancel }));
+    await waitFor(() => expect(review).toHaveFocus());
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("copies the visible draft and keeps writing done after Save through the server refresh", async () => {
     send.mockReset();
     const user = userEvent.setup();

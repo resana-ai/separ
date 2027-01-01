@@ -124,36 +124,39 @@ export function SendLetter({ letter, email }: { letter: Letter; email?: string |
             <Button type="button" variant="outline" className="justify-self-start" onClick={() => router.refresh()}>{t("reload")}</Button>
           </div>
         ) : null}
-        <Button type="submit" disabled={stale || sending} className="justify-self-start">
-          <Send aria-hidden /> {t("review")}
-        </Button>
+        {/* Native form validation still controls opening. Radix returns focus to Review on dismissal. */}
+        <ConfirmDialog
+          open={ready !== null}
+          onOpenChange={(open) => { if (!open) setReady(null); }}
+          trigger={
+            <Button type="submit" disabled={stale || sending} className="justify-self-start">
+              <Send aria-hidden /> {t("review")}
+            </Button>
+          }
+          title={t("sendTitle")}
+          description={
+            <span className="mt-3 grid min-w-0 gap-3 [overflow-wrap:anywhere]">
+              <span className="grid min-w-0 gap-0.5">
+                {t("to")} <bdi className="font-medium text-fg" dir="ltr">{String(ready?.form.get("to") ?? "")}</bdi>
+              </span>
+              <span className="grid min-w-0 gap-0.5">
+                {t("replyTo")} <bdi className="font-medium text-fg" dir="ltr">{String(ready?.form.get("reply_to") ?? "")}</bdi>
+              </span>
+              <span className="grid min-w-0 gap-0.5">
+                {t("mailSubject")} <bdi className="font-medium text-fg">{String(ready?.form.get("subject") ?? "")}</bdi>
+              </span>
+            </span>
+          }
+          confirmLabel={t("sendNow")}
+          cancelLabel={t("sendCancel")}
+          loading={sending}
+          onConfirm={send}
+        >
+          <p lang={draftLanguage(ready?.text ?? "")} dir="auto" tabIndex={0} className="max-h-[clamp(9rem,39dvh,30rem)] overflow-y-auto whitespace-pre-wrap rounded-control border border-line p-3 text-sm [overflow-wrap:anywhere]">
+            {ready?.text}
+          </p>
+        </ConfirmDialog>
       </form>
-      <ConfirmDialog
-        open={ready !== null}
-        onOpenChange={(open) => (open ? undefined : setReady(null))}
-        title={t("sendTitle")}
-        description={
-          <span className="mt-3 grid min-w-0 gap-3 [overflow-wrap:anywhere]">
-            <span className="grid min-w-0 gap-0.5">
-              {t("to")} <bdi className="font-medium text-fg" dir="ltr">{String(ready?.form.get("to") ?? "")}</bdi>
-            </span>
-            <span className="grid min-w-0 gap-0.5">
-              {t("replyTo")} <bdi className="font-medium text-fg" dir="ltr">{String(ready?.form.get("reply_to") ?? "")}</bdi>
-            </span>
-            <span className="grid min-w-0 gap-0.5">
-              {t("mailSubject")} <bdi className="font-medium text-fg">{String(ready?.form.get("subject") ?? "")}</bdi>
-            </span>
-          </span>
-        }
-        confirmLabel={t("sendNow")}
-        cancelLabel={t("sendCancel")}
-        loading={sending}
-        onConfirm={send}
-      >
-        <p lang={draftLanguage(ready?.text ?? "")} dir="auto" tabIndex={0} className="max-h-[clamp(9rem,39dvh,30rem)] overflow-y-auto whitespace-pre-wrap rounded-control border border-line p-3 text-sm [overflow-wrap:anywhere]">
-          {ready?.text}
-        </p>
-      </ConfirmDialog>
       {last ? (
         <p className="text-sm text-muted [overflow-wrap:anywhere]" data-sent={last.status ?? "unknown"}>
           {last.review_id !== letter.review_id ? <span className="block">{t("previous")}</span> : null}
