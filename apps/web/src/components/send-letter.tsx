@@ -1,17 +1,21 @@
 "use client";
 
 import { Button } from "@resana/ui/button";
+import { CopyButton } from "@resana/ui/copy-button";
 import { ConfirmDialog } from "@resana/ui/dialog";
 import { toast } from "@resana/ui/toast";
-import { Mail, Send } from "lucide-react";
+import { Mail, Save, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { formatter } from "@/lib/format";
 import { sendLetter } from "@/lib/mutations";
 import type { Letter } from "@/lib/types";
+import { SubmitButton } from "./action-form";
 import { AreaField, TextField } from "./form-field";
 import { Section } from "./parts";
+import { RefineHere } from "./refine-here";
 
 // Templates start in Persian. A person can replace the text in either language,
 // independently of the interface, or start a message with a date or a quotation.
@@ -24,11 +28,35 @@ function draftLanguage(text: string) {
 
 export function LetterText({ text, kind }: Pick<Letter, "text" | "kind">) {
   const t = useTranslations("letters");
-  const [language, setLanguage] = useState(() => draftLanguage(text));
+  const { pending } = useFormStatus();
+  const [edit, setEdit] = useState<string | null>(null);
+  // A refresh may acknowledge an older submission while the person is still
+  // writing. Follow the saved version again only when the two texts agree.
+  if (!pending && edit === text) setEdit(null);
+  const draft = edit ?? text;
   return (
-    <AreaField name="text" label={t("text")} defaultValue={text} rows={18} required maxLength={8000}
-      lang={language} dir="auto" data-letter={kind}
-      onInput={(event) => setLanguage(draftLanguage(event.currentTarget.value))} />
+    <>
+      <AreaField name="text" label={t("text")} value={draft} rows={18} required maxLength={8000}
+        lang={draftLanguage(draft)} dir="auto" data-letter={kind}
+        onChange={(event) => setEdit(event.currentTarget.value)} />
+      <RefineHere target="text" surface={`letters.${kind}`} field={`Formal letter to an employer: ${kind}`} />
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton disabled={!draft.trim()}><Save aria-hidden /> {t("save")}</SubmitButton>
+        <CopyButton text={draft} disabled={!draft.trim()} />
+      </div>
+      {draft.trim() !== text.trim() ? <p role="status" className="text-sm text-muted">{t("unsaved")}</p> : null}
+    </>
+  );
+}
+
+// The response contains the letter's history. A concurrent edit may already
+// have changed the current text, so look for the version the person reviewed.
+function hasReceipt(data: unknown, form: FormData) {
+  if (!data || typeof data !== "object" || !("id" in data) || data.id !== form.get("id")) return false;
+  const recipient = String(form.get("to") ?? "").trim().toLowerCase();
+  return "sent" in data && Array.isArray(data.sent) && data.sent.some((item: unknown) =>
+    item && typeof item === "object" && "review_id" in item && item.review_id === form.get("review_id")
+    && "to" in item && typeof item.to === "string" && item.to.toLowerCase() === recipient,
   );
 }
 
@@ -40,6 +68,7 @@ export function SendLetter({ letter, email }: { letter: Letter; email?: string |
   const [ready, setReady] = useState<{ form: FormData; text: string } | null>(null);
   const [expired, setExpired] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [uncertain, setUncertain] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   // an assistant may bring the person here with the address and the subject filled in, after the # of the link
   useEffect(() => {
@@ -59,11 +88,17 @@ export function SendLetter({ letter, email }: { letter: Letter; email?: string |
       return;
     }
     setSending(true);
-    const result = await sendLetter(ready.form).finally(() => setSending(false));
+    const result = await sendLetter(ready.form).catch(() => null);
+    setSending(false);
+    setReady(null);
+    if (!result || (result.ok && !hasReceipt(result.data, ready.form))) {
+      setUncertain(true);
+      return;
+    }
+    setUncertain(false);
     if (result.ok) toast({ title: t("sentNow"), tone: "success" });
     else if (result.error.code === "letter_changed") setExpired(letter.review_id);
     else toast({ title: result.error.title, description: result.error.detail ?? undefined, tone: "danger" });
-    setReady(null);
     if (result.ok) router.refresh();
   };
   return (
@@ -83,9 +118,9 @@ export function SendLetter({ letter, email }: { letter: Letter; email?: string |
         <TextField name="to" type="email" label={t("to")} required maxLength={254} dir="ltr" autoComplete="off" />
         <TextField name="reply_to" type="email" label={t("replyTo")} hint={t("replyToHint")} defaultValue={email ?? undefined} required maxLength={254} dir="ltr" />
         <TextField name="subject" label={t("mailSubject")} defaultValue={t(`mailSubjects.${letter.kind}`)} required minLength={3} maxLength={160} />
-        {stale ? (
+        {stale || uncertain ? (
           <div role="alert" className="grid gap-2 text-sm">
-            <p>{t("changed")}</p>
+            <p>{t(uncertain ? "sendUncertain" : "changed")}</p>
             <Button type="button" variant="outline" className="justify-self-start" onClick={() => router.refresh()}>{t("reload")}</Button>
           </div>
         ) : null}

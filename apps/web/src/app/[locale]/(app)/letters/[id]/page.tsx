@@ -1,13 +1,11 @@
 import { Alert } from "@resana/ui/alert";
 import { Button } from "@resana/ui/button";
-import { CopyButton } from "@resana/ui/copy-button";
 import { PageHeader } from "@resana/ui/page-header";
-import { BookOpenText, Download, PenLine, Save, Trash2 } from "lucide-react";
+import { BookOpenText, Download, PenLine, Trash2 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ActionButton, ActionForm, SubmitButton } from "@/components/action-form";
+import { ActionButton, ActionForm } from "@/components/action-form";
 import { AppLink } from "@/components/app-link";
 import { Section } from "@/components/parts";
-import { RefineHere } from "@/components/refine-here";
 import { LetterText, SendLetter } from "@/components/send-letter";
 import { call } from "@/lib/api/raw";
 import { unwrap } from "@/lib/api/server";
@@ -57,14 +55,9 @@ export default async function LetterPage({ params }: RecordProps) {
       />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Section icon={<PenLine />} title={t("draft")} description={t("draftBody")}>
-          <ActionForm key={letter.text} action={saveLetter} success={t("saved")} className="grid gap-4">
+          <ActionForm key={id} action={saveLetter} success={t("saved")} keep className="grid gap-4">
             <input type="hidden" name="id" value={id} />
             <LetterText text={letter.text} kind={letter.kind} />
-            <RefineHere target="text" surface={`letters.${letter.kind}`} field={`Formal letter to an employer: ${letter.kind}`} />
-            <div className="flex flex-wrap gap-2">
-              <SubmitButton><Save aria-hidden /> {t("save")}</SubmitButton>
-              <CopyButton text={letter.text} />
-            </div>
           </ActionForm>
         </Section>
         <div className="grid gap-5">

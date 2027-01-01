@@ -1,14 +1,17 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { UIProvider } from "@resana/ui/provider";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import en from "@/i18n/messages/en.json";
 import fa from "@/i18n/messages/fa.json";
 import type { Letter } from "@/lib/types";
+import { ActionForm } from "./action-form";
 
 const send = vi.hoisted(() => vi.fn());
+const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/mutations", () => ({ sendLetter: send }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 import { LetterText, SendLetter } from "./send-letter";
 
@@ -61,8 +64,52 @@ describe.each(["fa", "en"] as const)("sending a letter (%s)", (locale) => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it("copies the visible draft and keeps writing done after Save through the server refresh", async () => {
+    send.mockReset();
+    const user = userEvent.setup();
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => { finish = resolve; });
+    const save = vi.fn(async (data: FormData) => {
+      await pending;
+      return { ok: true as const, data: data.get("text") };
+    });
+    const editor = (text: string) => (
+      <NextIntlClientProvider locale={locale} messages={{ fa, en }[locale]} timeZone="Asia/Tehran">
+        <UIProvider locale={locale}>
+          <ActionForm action={save} keep>
+            <LetterText kind="offer_reply" text={text} />
+          </ActionForm>
+        </UIProvider>
+      </NextIntlClientProvider>
+    );
+    const { rerender } = render(editor(letter.text));
+    const field = screen.getByRole("textbox");
+    const first = "Please confirm the start date.";
+    const next = "تاریخ شروع و ساعت کاری را تأیید کنید.";
+    fireEvent.change(field, { target: { value: first } });
+    await user.click(screen.getByRole("button", { name: t.save }));
+    expect(save.mock.calls[0]?.[0].get("text")).toBe(first);
+    fireEvent.change(field, { target: { value: next } });
+    await act(async () => finish());
+    rerender(editor(first));
+    expect(field).toHaveValue(next);
+    expect(screen.getByText(t.unsaved)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: locale === "en" ? "Copy" : "کپی" }));
+    expect(await navigator.clipboard.readText()).toBe(next);
+    expect(send).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledOnce();
+    rerender(editor(next));
+    expect(screen.queryByText(t.unsaved)).toBeNull();
+    rerender(editor("A later saved letter"));
+    expect(field).toHaveValue("A later saved letter");
+  });
+
   it("shows the address and the text, and sends only after the person agrees", async () => {
-    send.mockReset().mockResolvedValue({ ok: true });
+    refresh.mockClear();
+    send.mockReset().mockResolvedValue({ ok: true, data: {
+      ...letter,
+      sent: [{ to: "hr@aban.test", review_id: letter.review_id, at: "2026-12-23T08:00:00Z" }],
+    } });
     const user = userEvent.setup();
     show(letter);
     await user.type(screen.getByLabelText(new RegExp(t.to)), "hr@aban.test");
@@ -75,7 +122,41 @@ describe.each(["fa", "en"] as const)("sending a letter (%s)", (locale) => {
     expect(send).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: t.sendNow }));
     await waitFor(() => expect(send).toHaveBeenCalledOnce());
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(Object.fromEntries(send.mock.calls[0]![0] as FormData)).toEqual({ id: "l1", review_id: letter.review_id, to: "hr@aban.test", reply_to: "sara@example.test", subject: t.mailSubjects.offer_reply });
+  });
+
+  it.each(["interruption", "another version", "another recipient", "missing result"])("asks the person to check an uncertain send after %s", async (cause) => {
+    refresh.mockClear();
+    send.mockReset();
+    if (cause === "interruption") send.mockRejectedValueOnce(new Error("disconnected"));
+    else if (cause === "missing result") send.mockResolvedValueOnce({ ok: true, data: {} });
+    else send.mockResolvedValueOnce({ ok: true, data: { ...letter, sent: [{
+      to: cause === "another recipient" ? "other@aban.test" : "hr@aban.test",
+      review_id: cause === "another version" ? "b".repeat(64) : letter.review_id,
+      at: "2026-12-23T08:00:00Z",
+    }] } });
+    const user = userEvent.setup();
+    show(letter);
+    const recipient = screen.getByLabelText(new RegExp(t.to));
+    const subject = screen.getByLabelText(new RegExp(t.mailSubject));
+    await user.type(recipient, "hr@aban.test");
+    await user.clear(subject);
+    await user.type(subject, "About the start date");
+    await user.click(screen.getByRole("button", { name: t.review }));
+    await user.click(screen.getByRole("button", { name: t.sendNow }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(t.sendUncertain);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(recipient).toHaveValue("hr@aban.test");
+    expect(subject).toHaveValue("About the start date");
+    expect(refresh).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: t.reload }));
+    expect(refresh).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole("button", { name: t.review }));
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("About the start date");
+    await user.click(screen.getByRole("button", { name: t.sendCancel }));
+    expect(send).toHaveBeenCalledOnce();
   });
 
   it("prevents a second send until the newer version is reviewed", async () => {
