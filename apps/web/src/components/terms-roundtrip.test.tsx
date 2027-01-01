@@ -29,3 +29,13 @@ it.each(["fa", "en"] as const)("keeps every rial when editing only the city on a
     body: expect.objectContaining({ ...terms, city: "تهران" }),
   }));
 });
+
+it.each(["fa", "en"] as const)("offers a decimal keyboard for toman amounts and whole digits for counts (%s)", (locale) => {
+  const { container } = renderUI(<TermsFields terms={null} />, locale);
+  for (const field of ["monthly_gross_irr", "yearly_extra_irr"]) {
+    expect(container.querySelector<HTMLInputElement>("input[name=" + field + "]")?.inputMode).toBe("decimal");
+  }
+  for (const field of ["children_count", "weekly_hours"]) {
+    expect(container.querySelector<HTMLInputElement>("input[name=" + field + "]")?.inputMode).toBe("numeric");
+  }
+});

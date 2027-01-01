@@ -10,11 +10,12 @@ export function TermsFields({ terms }: { terms: Partial<Terms> | null }) {
   const f = formatter(useLocale());
   const shown = (n: number | null | undefined) => (n == null ? undefined : f.number(n));
   const toman = (irr: number | null | undefined) => (irr == null ? undefined : f.number(irr / 10));
+  const amount = { inputMode: "decimal", autoComplete: "off" } as const;
   const whole = { inputMode: "numeric", autoComplete: "off" } as const;
   return (
     <>
-      <TextField name="monthly_gross_irr" label={t("gross")} defaultValue={toman(terms?.monthly_gross_irr)} required {...whole} />
-      <TextField name="yearly_extra_irr" label={t("extra")} defaultValue={toman(terms?.yearly_extra_irr)} {...whole} />
+      <TextField name="monthly_gross_irr" label={t("gross")} defaultValue={toman(terms?.monthly_gross_irr)} required {...amount} />
+      <TextField name="yearly_extra_irr" label={t("extra")} defaultValue={toman(terms?.yearly_extra_irr)} {...amount} />
       <TextField name="job_title" label={t("job")} defaultValue={terms?.job_title ?? undefined} maxLength={120} />
       <TextField name="city" label={t("city")} defaultValue={terms?.city ?? undefined} maxLength={60} />
       <p className="-mt-2 text-sm text-muted sm:col-span-2">{t("jobHint")}</p>
