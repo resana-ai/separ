@@ -22,7 +22,7 @@ A higher salary might come with longer hours or a shorter notice period. Use Sep
 </p>
 
 <p align="center">
-<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual</a>
+<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual (open from checkout)</a>
 </p>
 
 <p align="center">
@@ -48,7 +48,9 @@ Find the clause worth asking about before you sign. Review an offer or contract,
 
 Compare two offer versions. Highlight a changed notice period and the date it takes effect. Preserve the original wording, draft a clarification and choose exactly what to share with an adviser.
 
-![Separ workspace in English](docs/images/workspace.png)
+**[Find a saved offer or start a new contract case.](docs/guide/en/features.md#topic-review-contract)**
+
+![Find a saved offer or start a new contract case.](docs/images/workspace.png)
 
 ### Follow the workflow
 
@@ -60,24 +62,24 @@ Compare two offer versions. Highlight a changed notice period and the date it ta
 | 2 | [Compare two to four offers](docs/guide/en/features.md#topic-compare-offers) | Compare net pay only when the applicable rules have been reviewed. |
 | 3 | [Ask for better pay](docs/guide/en/features.md#topic-ask-for-more) | Read the draft for the requested amount and keep your private minimum out of the message. |
 
-**[Select two offers and choose the terms that matter most to you.](docs/guide/en/features.md)**
+**[Select the Fieldstone Books and Northline Maps offers for comparison.](docs/guide/en/features.md#topic-compare-offers)**
 
-![Select two offers and choose the terms that matter most to you.](docs/images/workflow.png)
+![Select the Fieldstone Books and Northline Maps offers for comparison.](docs/images/workflow.png)
 
 > [!TIP]
 > **Every claim is traceable to a clause.** Check the clause number and original wording before using a summary. Compare the start date, currency, notice period and conditions. Take unanswered legal questions to a qualified adviser.
 
-**[Set reminders for renewal dates, notice periods and other deadlines you want to revisit.](docs/guide/en/features.md)**
+**[Check next week’s reminders for the last day to give notice.](docs/guide/en/features.md#topic-reminders)**
 
-![Set reminders for renewal dates, notice periods and other deadlines you want to revisit.](docs/images/detail.png)
+![Check next week’s reminders for the last day to give notice.](docs/images/detail.png)
 
 ### Turn an offer into a specific request
 
 Enter the hours, gross pay, annual extras and contract length for each offer. Compare them on the same basis, then write down what would change your decision. A draft lets you check the wording before you choose a recipient.
 
-**[Check gross pay, annual extras, working hours and term length in one offer.](docs/guide/en/features.md)**
+**[Check monthly gross pay and yearly extras. Net pay needs an approved table for the year.](docs/guide/en/features.md#topic-compare-offers)**
 
-![Check gross pay, annual extras, working hours and term length in one offer.](docs/images/page.png)
+![Check monthly gross pay and yearly extras. Net pay needs an approved table for the year.](docs/images/page.png)
 
 ## AI agents and human review
 
@@ -120,7 +122,7 @@ sequenceDiagram
 > [!CAUTION]
 > A summary may omit an exception or effective date. Retain both original documents and review the full clause with a qualified person before signing.
 
-**[Draft a request for two remote days a week before choosing a recipient.](docs/guide/en/features.md)**
+**[Draft a request for two remote days a week before choosing a recipient.](docs/guide/en/features.md#topic-letters)**
 
 ![Draft a request for two remote days a week before choosing a recipient.](docs/images/context.png)
 
