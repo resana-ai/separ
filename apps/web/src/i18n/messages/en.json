@@ -51,6 +51,9 @@
     "home": "Back to the start",
     "invalid": "Check the marked fields",
     "invalidField": "This does not look right",
+    "invalidToman": "Enter the amount in tomans without the currency name. Use at most one decimal place.",
+    "invalidCount": "Enter a whole number of zero or more.",
+    "invalidPercent": "Enter a number without the percent sign, such as 2.5 or −2.5.",
     "codes": {
       "nothing_to_export": "There is no result, terms or calculation to download yet",
       "date_in_the_past": "This date has passed",

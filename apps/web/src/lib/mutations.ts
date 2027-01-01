@@ -9,6 +9,7 @@ import { flag, int, list, pathId, settle, text } from "./actions";
 import { call } from "./api/raw";
 import { ORG_COOKIE } from "./constants";
 import { env } from "./env";
+import { latin } from "./form";
 import { handoverRef, SENDERS } from "./handover";
 import { tehranDay } from "./page";
 import { getMe } from "./session";
@@ -22,11 +23,40 @@ async function go(href: string): Promise<never> {
   redirect(getPathname({ href: href as "/", locale: await getLocale() }));
 }
 
-/** People write toman; the API counts in rials. */
-const rials = (form: FormData, name: string) => {
-  const toman = int(form, name);
-  return toman === undefined ? undefined : toman * 10;
-};
+/** Blank optional inputs can clear saved values. A mistyped number must never do so. */
+function payFields(form: FormData) {
+  type Kind = "invalidToman" | "invalidCount" | "invalidPercent";
+  const issues = new Map<string, Kind>();
+  function read(name: string, kind: Kind) {
+    const raw = text(form, name);
+    if (raw === undefined) return undefined;
+    const value = raw.replace(/[۰-۹٠-٩]/gu, latin).replace("٫", ".").replace("−", "-");
+    // Check thousands groups before removing separators. An offer can include tenths of a toman.
+    const parts = /^([+-]?)(\d+|\d{1,3}([,٬ \u00a0\u202f])\d{3}(?:\3\d{3})*)(?:\.(\d+))?$/u.exec(value);
+    if (parts) {
+      const n = Number(latin(value));
+      if (kind === "invalidPercent" && Number.isFinite(n)) return n;
+      if (parts[1] !== "-") {
+        const fraction = (parts[4] ?? "").replace(/0+$/, "");
+        if (kind === "invalidCount" && !fraction && Number.isSafeInteger(n)) return n;
+        if (kind === "invalidToman" && fraction.length <= 1 && Number.isSafeInteger(n * 10)) return n * 10;
+      }
+    }
+    issues.set(name === "scenario_base" ? "base_salary" : name, kind);
+    return undefined;
+  }
+  return {
+    rials: (name: string) => read(name, "invalidToman"),
+    count: (name: string) => read(name, "invalidCount"),
+    percent: (name: string) => read(name, "invalidPercent"),
+    async checked<const T>(data: T): Promise<{ ok: true; data: T } | Extract<ActionResult, { ok: false }>> {
+      if (!issues.size) return { ok: true, data };
+      const t = await getTranslations("errors");
+      const fields = Object.fromEntries(Array.from(issues, ([name, message]) => [name, t(message)]));
+      return { ok: false, error: { status: 422, title: t("invalid"), fields } };
+    },
+  };
+}
 
 // ---- cases and reviews
 
@@ -70,33 +100,38 @@ export async function deleteDraft(form: FormData): Promise<ActionResult> {
 
 function terms(form: FormData) {
   const insured = text(form, "insured");
-  return {
-    monthly_gross_irr: rials(form, "monthly_gross_irr"),
-    yearly_extra_irr: rials(form, "yearly_extra_irr") ?? null,
-    children_count: int(form, "children_count") ?? 0,
-    weekly_hours: int(form, "weekly_hours") ?? null,
-    contract_months: int(form, "contract_months") ?? null,
-    probation_months: int(form, "probation_months") ?? null,
-    leave_days: int(form, "leave_days") ?? null,
-    remote_days: int(form, "remote_days") ?? null,
+  const fields = payFields(form);
+  return fields.checked({
+    monthly_gross_irr: fields.rials("monthly_gross_irr"),
+    yearly_extra_irr: fields.rials("yearly_extra_irr") ?? null,
+    children_count: fields.count("children_count") ?? 0,
+    weekly_hours: fields.count("weekly_hours") ?? null,
+    contract_months: fields.count("contract_months") ?? null,
+    probation_months: fields.count("probation_months") ?? null,
+    leave_days: fields.count("leave_days") ?? null,
+    remote_days: fields.count("remote_days") ?? null,
     insured: insured === "yes" ? true : insured === "no" ? false : null,
     job_title: text(form, "job_title") ?? null,
     city: text(form, "city") ?? null,
     starts_on: text(form, "starts_on") ?? null,
-    notice_days: int(form, "notice_days") ?? null,
+    notice_days: fields.count("notice_days") ?? null,
     benefits: list(form, "benefits").length ? list(form, "benefits") : flag(form, "no_benefits") ? [] : null,
-  };
+  });
 }
 export async function saveTerms(form: FormData): Promise<ActionResult> {
-  return send("PUT", `/v1/cases/${pathId(form, "id")}/terms`, terms(form));
+  const checked = await terms(form);
+  if (!checked.ok) return checked;
+  return send("PUT", `/v1/cases/${pathId(form, "id")}/terms`, checked.data);
 }
 /** Keeps an offer from Jooya or Jaryan once the person has checked it, then puts it beside their other offers. */
 export async function addOffer(form: FormData): Promise<ActionResult> {
   const product = SENDERS.find((name) => name === text(form, "product"));
   if (!product) throw new Error("unknown sender");
+  const checked = await terms(form);
+  if (!checked.ok) return checked;
   const result = await send<{ id: string }>("POST", "/v1/offers", {
     title: text(form, "title") ?? "",
-    terms: terms(form),
+    terms: checked.data,
     answer_by: text(form, "answer_by") ?? null,
     handover: await handoverRef(product, pathId(form, "handover")),
   });
@@ -144,12 +179,15 @@ export async function deleteReminder(form: FormData): Promise<ActionResult> {
 // ---- asking for more
 
 export async function savePlan(form: FormData): Promise<ActionResult> {
-  return send("PUT", `/v1/cases/${pathId(form, "id")}/negotiation`, {
-    target_monthly_irr: rials(form, "target_monthly_irr"),
-    minimum_monthly_irr: rials(form, "minimum_monthly_irr") ?? null,
+  const fields = payFields(form);
+  const checked = await fields.checked({
+    target_monthly_irr: fields.rials("target_monthly_irr"),
+    minimum_monthly_irr: fields.rials("minimum_monthly_irr") ?? null,
     // one reason on each line
     reasons: (text(form, "reasons") ?? "").split("\n").map((line) => line.trim()).filter(Boolean),
   });
+  if (!checked.ok) return checked;
+  return send("PUT", `/v1/cases/${pathId(form, "id")}/negotiation`, checked.data);
 }
 export async function clearPlan(form: FormData): Promise<ActionResult> {
   return send("DELETE", `/v1/cases/${pathId(form, "id")}/negotiation`);
@@ -251,39 +289,44 @@ export async function giveOpinion(form: FormData): Promise<ActionResult> {
 
 const PATHS: Record<CalcType, string> = { net_pay: "net-pay", severance: "severance", eidi: "eidi", scenario: "scenario" };
 
-function calculation(form: FormData): { type: CalcType; inputs: Record<string, number | string | undefined> } {
+function calculation(form: FormData) {
   const type = text(form, "type");
+  const fields = payFields(form);
   if (type === "net_pay") {
-    return { type, inputs: { gross_salary: rials(form, "gross_salary"), children_count: int(form, "children_count") ?? 0 } };
+    return fields.checked({ type, inputs: { gross_salary: fields.rials("gross_salary"), children_count: fields.count("children_count") ?? 0 } });
   }
   if (type === "scenario") {
-    return {
+    return fields.checked({
       type,
       inputs: {
-        monthly_pay: rials(form, "monthly_pay"),
-        base_salary: rials(form, "scenario_base"),
-        children_count: int(form, "children_count") ?? 0,
-        weekly_hours: int(form, "weekly_hours") ?? 44,
+        monthly_pay: fields.rials("monthly_pay"),
+        base_salary: fields.rials("scenario_base"),
+        children_count: fields.count("children_count") ?? 0,
+        weekly_hours: fields.count("weekly_hours") ?? 44,
         on: text(form, "on") ?? "",
-        raise_percent: int(form, "raise_percent") ?? 0,
-        new_weekly_hours: int(form, "new_weekly_hours"),
-        overtime_hours: int(form, "overtime_hours") ?? 0,
+        raise_percent: fields.percent("raise_percent") ?? 0,
+        new_weekly_hours: fields.count("new_weekly_hours"),
+        overtime_hours: fields.count("overtime_hours") ?? 0,
         started_on: text(form, "started_on"),
       },
-    };
+    });
   }
   if (type !== "severance" && type !== "eidi") throw new Error("Unknown calculation");
-  return { type, inputs: { base_salary: rials(form, "base_salary"), days_worked: int(form, "days_worked") } };
+  return fields.checked({ type, inputs: { base_salary: fields.rials("base_salary"), days_worked: fields.count("days_worked") } });
 }
 
 /** Open to everybody and stored nowhere. */
 export async function calculate(form: FormData): Promise<ActionResult<Computed>> {
-  const { type, inputs } = calculation(form);
+  const checked = await calculation(form);
+  if (!checked.ok) return checked;
+  const { type, inputs } = checked.data;
   const result = await settle(await call("POST", `/v1/calculations/${PATHS[type]}`, { body: inputs, anonymous: true }));
   return result.ok ? { ok: true, data: { type, result: result.data } as unknown as Computed } : result;
 }
 export async function saveCalculation(form: FormData): Promise<ActionResult> {
-  return send("POST", "/v1/calculations", { ...calculation(form), case_id: text(form, "case_id") ?? null });
+  const checked = await calculation(form);
+  if (!checked.ok) return checked;
+  return send("POST", "/v1/calculations", { ...checked.data, case_id: text(form, "case_id") ?? null });
 }
 export async function deleteCalculation(form: FormData): Promise<ActionResult> {
   return send("DELETE", `/v1/calculations/${pathId(form, "id")}`);
@@ -322,14 +365,17 @@ export async function answerConsultation(form: FormData): Promise<ActionResult> 
   return send("POST", `/v1/consultations/${pathId(form, "id")}/${step}`);
 }
 export async function saveLawyer(form: FormData): Promise<ActionResult> {
-  return send("PUT", "/v1/lawyers/me", {
+  const fields = payFields(form);
+  const checked = await fields.checked({
     full_name: text(form, "full_name") ?? "",
     bio: text(form, "bio") ?? null,
     city: text(form, "city") ?? null,
     license_number: text(form, "license_number") ?? "",
     license_authority: text(form, "license_authority") ?? "",
-    hourly_rate_irr: rials(form, "hourly_rate_irr") ?? 0,
+    hourly_rate_irr: fields.rials("hourly_rate_irr") ?? 0,
   });
+  if (!checked.ok) return checked;
+  return send("PUT", "/v1/lawyers/me", checked.data);
 }
 
 // ---- account

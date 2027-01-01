@@ -47,7 +47,7 @@ export function Calculator({ type, signedIn, cases = [], today }: { type: CalcTy
               <TextField name="monthly_pay" label={t("now")} defaultValue={typed("monthly_pay")} required inputMode="numeric" autoComplete="off" />
               <TextField name="weekly_hours" label={t("hoursNow")} defaultValue={typed("weekly_hours") ?? f.digits(44)} required inputMode="numeric" />
               <DateField name="on" label={t("on")} hint={t("onHint")} defaultValue={typed("on") ?? today ?? null} className="sm:col-span-2" />
-              <TextField name="raise_percent" label={t("raise")} defaultValue={typed("raise_percent") ?? f.digits(0)} inputMode="numeric" />
+              <TextField name="raise_percent" label={t("raise")} defaultValue={typed("raise_percent") ?? f.digits(0)} inputMode="decimal" />
               <TextField name="new_weekly_hours" label={t("hoursThen")} hint={t("hoursThenHint")} defaultValue={typed("new_weekly_hours")} inputMode="numeric" />
               <TextField name="overtime_hours" label={t("overtime")} defaultValue={typed("overtime_hours") ?? f.digits(0)} inputMode="numeric" />
               <TextField name="children_count" label={t("children")} defaultValue={typed("children_count") ?? f.digits(0)} inputMode="numeric" />
